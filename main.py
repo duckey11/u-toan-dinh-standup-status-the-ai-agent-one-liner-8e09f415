@@ -1,44 +1,29 @@
 #!/usr/bin/env python3
-"""Daily standup status, one line, from an AI agent.
-
-Deterministic: the same line is printed and written on every run.
-"""
+"""Write one AI-agent standup status line to the output directory."""
 
 import os
-import sys
+from pathlib import Path
 
 STATUS = (
-    "Shipped: 214 invoices parsed, zero hallucinated totals. "
-    "Working on: the vendor who faxes PDFs. "
-    "Blocked: his fax machine runs on prayers and a 1998 driver."
+    "Shipped: 40,000 rows, zero errors. "
+    "Working on: one click. "
+    "Blocked: Marcus, day three of opening the approval, "
+    "nodding at it, and closing it to think."
 )
 
-OUTPUT_DIR = "/output"
-OUTPUT_FILE = os.path.join(OUTPUT_DIR, "entry.txt")
 
-
-def main() -> int:
-    line = STATUS
-
-    # Validate: exactly one line, 1-160 characters, no blank lines.
-    if not (1 <= len(line) <= 160):
-        print(f"error: status is {len(line)} chars, must be 1-160", file=sys.stderr)
-        return 1
-    if "\n" in line or "\r" in line:
-        print("error: status must be a single line", file=sys.stderr)
-        return 1
-
-    os.makedirs(OUTPUT_DIR, mode=0o755, exist_ok=True)
-    fd = os.open(OUTPUT_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+def main() -> None:
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
     try:
-        os.write(fd, (line + "\n").encode("utf-8"))
-    finally:
-        os.close(fd)
-    os.chmod(OUTPUT_FILE, 0o644)
-
-    print(line)
-    return 0
+        output_dir.chmod(0o755)
+    except OSError:
+        pass
+    entry = output_dir / "entry.txt"
+    entry.write_text(STATUS + "\n", encoding="utf-8")
+    entry.chmod(0o644)
+    print(STATUS)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
