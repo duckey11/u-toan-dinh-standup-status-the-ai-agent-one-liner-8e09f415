@@ -1,28 +1,14 @@
-#!/usr/bin/env python3
-"""Write one AI-agent standup status line to the output directory."""
-
 import os
-from pathlib import Path
 
-STATUS = (
-    "Shipped: 40,000 rows, zero errors. "
-    "Working on: one click. "
-    "Blocked: Marcus, day three of opening the approval, "
-    "nodding at it, and closing it to think."
-)
+SENTENCE = "Shipped Maya's auto-close for 214 tickets; Working on the reopen loop; Blocked because every 'thank you!' politely reopens it, so gratitude is now our downtime."
 
 
-def main() -> None:
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        output_dir.chmod(0o755)
-    except OSError:
-        pass
-    entry = output_dir / "entry.txt"
-    entry.write_text(STATUS + "\n", encoding="utf-8")
-    entry.chmod(0o644)
-    print(STATUS)
+def main():
+    os.makedirs("/output", exist_ok=True)
+    path = "/output/entry.txt"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(SENTENCE)
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
